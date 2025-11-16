@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>User Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div class="container mx-auto mt-5 max-w-[1320px]">
+    <div class="flex justify-center">
+      <div class="w-full max-w-md">
+        <div class="bg-white shadow-lg rounded-lg">
+          <div class="p-6">
+            <h5 class="text-center text-red-600 font-bold text-lg mb-4">🔐 User Login Form</h5>
+            <form id="gsForm">
+              <div class="mb-4">
+                <label for="username" class="block font-bold text-gray-700 mb-1">User ID :</label>
+                <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded" id="username" name="username" placeholder="Enter User ID">
+              </div>
+              <div class="mb-4">
+                <label for="password" class="block font-bold text-gray-700 mb-1">Password :</label>
+                <input type="password" class="w-full px-3 py-2 border border-gray-300 rounded" id="password" name="password" placeholder="Enter Password">
+              </div>
+              <div class="mb-4 flex items-center">
+                <input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded mr-2" id="remember">
+                <label class="text-gray-700 font-bold" for="remember">Remember</label>
+              </div>
+              <button type="submit" class="w-full bg-green-600 text-white py-2 rounded font-bold hover:bg-green-700">🔐 Login</button>
+            </form>
+            <div id="result" class="text-center text-red-600 mt-2"></div>
+            <div class="text-right mt-4">
+              <a class='text-blue-600 hover:underline' href='/'>📝 Sign up</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="justify-center pb-6">
+      <h1 class="text-center text-xl font-bold mt-6">Amrish Digital CSC Center - 📞 7518869428</h1>
+      <h2 class="text-center text-lg mt-2">📍 Address: 295/5, Deen Dayal Road, Asharfabad, Lucknow, Uttar Pradesh 226003</h2>
+      <h3 class="text-center mt-4">
+        अगर आप अपना यूजरनेम या पासवर्ड भूल गए हैं, तो चिंता मत करें! 😊<br/>
+        कृपया हमें तुरंत WhatsApp करें: 📱 
+        <a href="https://wa.me/917518869428" target="_blank" class="text-blue-600 hover:underline">
+          +91 7518869428 📞
+        </a>
+        Don't just call, text me on WhatsApp too हम आपकी मदद के लिए यहाँ हैं! 🙌
+      </h3>
+    </div>
+  </div>
+
+  <!-- jQuery CDN -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbwYMslYJEbPR_GPGaIbpj12qp6xOun9aMmvtagHzqKloqKhu1Z76MFZk8Tx3tLoHcGPbg/exec";
+
+document.getElementById("gsForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  // Loader popup
+  Swal.fire({
+    title: 'Logging in…',
+    text: 'कृपया प्रतीक्षा करें',
+    allowOutsideClick: false,
+    didOpen: () => Swal.showLoading()
+  });
+
+  fetch(scriptURL, {
+    method: "POST",
+    body: JSON.stringify({ username, password })
+  })
+  .then(res => res.json())
+  .then(data => {
+    const u = data.user; // array
+
+    Swal.close(); // loader close
+
+    if (data.status === "success") {
+      // LocalStorage set
+      localStorage.setItem('id', u[0]);               // id
+      localStorage.setItem('username', u[1]);         // username
+      localStorage.setItem('email', u[6]);            // email
+      localStorage.setItem('contact_number', u[3]);   // contact number
+      localStorage.setItem('is_login', 'true');
+      localStorage.setItem('mynamei1s', 'amri11sh');
+      localStorage.setItem('role', u[8]); 
+
+      // Success popup
+      Swal.fire({
+        icon: 'success',
+        title: 'Login Successful',
+        text: 'Welcome ' + u[1],
+        timer: 1500,
+        showConfirmButton: false
+      });
+
+      // Wallet balance update + redirect
+      updateWalletBalance(u[0])
+        .then(() => {
+          setTimeout(() => window.location.href = 'pay.html', 1500);
+        })
+        .catch(err => {
+          console.error("wallet fetch error", err);
+          setTimeout(() => window.location.href = 'pay.html', 1500);
+        });
+
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Login Failed',
+        text: 'कृपया यूजरनेम/पासवर्ड जांचें'
+      });
+    }
+  })
+  .catch(err => {
+    console.error("Error:", err);
+    Swal.close();
+    Swal.fire({
+      icon: 'error',
+      title: 'Network Error',
+      text: 'सर्वर से कनेक्शन नहीं हो पाया।'
+    });
+  });
+});
+
+function updateWalletBalance(userId) {
+  // SweetAlert loader दिखाएँ
+  Swal.fire({
+    title: 'Fetching Wallet Balance...',
+    text: 'कृपया प्रतीक्षा करें',
+    allowOutsideClick: false,
+    didOpen: () => {
+      Swal.showLoading();
+    }
+  });
+
+  return fetch("https://script.google.com/macros/s/AKfycbzR47I7PSpKa-7N6VUfNHJOrXaF3tB7r2_i3odT-D3mW60g-hasS58naltkmgrrwumLDw/exec", {
+    method: "POST",
+    body: JSON.stringify({ action: "getCurWalletCache", userId: userId }),
+  })
+  .then(res => res.json())
+  .then(data => {
+    Swal.close(); // loader बंद करें
+
+    console.log("Wallet response:", data);
+
+    if (data && data.current_balance !== undefined) {
+      const el = document.getElementById('roinc');
+      if (el) el.innerText = data.current_balance;
+
+      localStorage.setItem('current_balance', data.current_balance);
+
+      // SweetAlert success
+      Swal.fire({
+        icon: 'success',
+        title: 'Wallet Updated!',
+        text: `आपका current balance ₹${data.current_balance} है।`,
+        timer: 2000,
+        showConfirmButton: false
+      });
+
+      return data.current_balance;
+    } else {
+      // SweetAlert error
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Wallet balance fetch नहीं हो पाया।'
+      });
+      throw new Error("current_balance missing in response");
+    }
+  })
+  .catch(err => {
+    Swal.close(); // loader बंद करें
+    console.error('Error fetching wallet balance:', err);
+
+    // SweetAlert error
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: 'Wallet balance fetch करने में समस्या हुई।'
+    });
+
+    return null;
+  });
+}
+
+</script>
+</body>
+</html>
